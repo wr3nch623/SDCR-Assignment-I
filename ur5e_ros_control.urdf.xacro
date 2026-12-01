@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="sdcr_position_joint" params="name sim_path">
+    <joint name="${name}">
+      <param name="sim_path">${sim_path}</param>
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="ur5e_coppelia_control" params="plugin">
+    <ros2_control name="UR5eCoppeliaSystem" type="system">
+      <hardware>
+        <plugin>${plugin}</plugin>
+      </hardware>
+
+      <xacro:sdcr_position_joint name="shoulder_pan_joint"  sim_path="/shoulder_pan_joint"/>
+      <xacro:sdcr_position_joint name="shoulder_lift_joint" sim_path="/shoulder_lift_joint"/>
+      <xacro:sdcr_position_joint name="elbow_joint"         sim_path="/elbow_joint"/>
+      <xacro:sdcr_position_joint name="wrist_1_joint"       sim_path="/wrist_1_joint"/>
+      <xacro:sdcr_position_joint name="wrist_2_joint"       sim_path="/wrist_2_joint"/>
+      <xacro:sdcr_position_joint name="wrist_3_joint"       sim_path="/wrist_3_joint"/>
+    </ros2_control>
+  </xacro:macro>
+</robot>
