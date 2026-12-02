@@ -4,8 +4,8 @@
 
   <link name="world"/>
 
-  <xacro:include filename="ur5e_ros2_control.xacro"/>
-  <xacro:ur5e_coppelia_control plugin="sdcr_control/CoppeliaSystem"/>
+  <xacro:include filename="ur5e_ros_control.urdf.xacro"/>
+  <xacro:ur5e_coppelia_control plugin="sdcr/sysInterface"/>
 
   <xacro:include filename="$(find robot_support_description)/urdf/ur_table_description.urdf.xacro" />
 
@@ -40,7 +40,7 @@
 
   <!-- Attaching end effector -->
   <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_macro.urdf.xacro"/>
-  <xacro:robotiq_gripper name="RobotiqGripperHardwareInterface" prefix="" parent="$(arg prefix)_wrench" >
+  <xacro:robotiq_gripper name="RobotiqGripperHardwareInterface" prefix="" parent="$(arg prefix)_wrench" include_ros2_control="false">
         <origin xyz="0 0 0" rpy="0 0 0" />
   </xacro:robotiq_gripper>
 

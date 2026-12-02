@@ -19,9 +19,22 @@ from launch.substitutions import Command, LaunchConfiguration, PathSubstitution
 
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
+    controller_yaml = PathSubstitution(FindPackageShare("sdcr")) / "config" / "r6robot_config.yaml"
+    robot_description_params = {
+        "robot_description": ParameterValue(
+            Command([
+                "xacro ",
+                PathSubstitution(FindPackageShare("sdcr"))
+                / "urdf"
+                / "complete_scene.urdf.xacro",
+            ]),
+            value_type=str,
+        ),
+    }
     return LaunchDescription(
         [
             DeclareLaunchArgument(
@@ -33,10 +46,9 @@ def generate_launch_description():
             Node(
                 package="controller_manager",
                 executable="ros2_control_node",
-                parameters=[
-                    PathSubstitution(FindPackageShare("ros2_control_demo_example_7"))
-                    / "config"
-                    / "r6bot_controller.yaml"
+                parameters=[controller_yaml, robot_description_params],
+                remappings=[("~/robot_description", "/robot_description"), ("/cartesian_compliance_controller/ft_sensor_wrench", "/sensone_broadcaster/wrench"),
+                    ("/motion_control_handle/target_frame", "/cartesian_compliance_controller/target_frame"),
                 ],
                 output="both",
             ),
@@ -47,15 +59,12 @@ def generate_launch_description():
                 output="both",
                 parameters=[
                     {
-                        "robot_description": Command(
-                            [
-                                "xacro",
-                                " ",
-                                PathSubstitution(FindPackageShare("ros2_control_demo_example_7"))
-                                / "urdf"
-                                / "r6bot.urdf.xacro",
-                            ]
-                        )
+                        "robot_description": ParameterValue(
+                            Command(["xacro ", PathSubstitution(FindPackageShare("sdcr")) 
+                            / "urdf" 
+                            / "complete_scene.urdf.xacro"]),
+                            value_type=str,
+)
                     }
                 ],
             ),
@@ -66,7 +75,7 @@ def generate_launch_description():
                 output="log",
                 arguments=[
                     "-d",
-                    PathSubstitution(FindPackageShare("ros2_control_demo_description"))
+                    PathSubstitution(FindPackageShare("sdcr"))
                     / "r6bot/rviz"
                     / "view_robot.rviz",
                 ],
@@ -75,15 +84,33 @@ def generate_launch_description():
             Node(
                 package="controller_manager",
                 executable="spawner",
-                name="controller_spawner",
+                name="position_controller_spawner",
                 arguments=[
                     "joint_state_broadcaster",
-                    "r6bot_controller",
+                    "arm_position_controller",
+                    "sensone_broadcaster",
                     "--param-file",
-                    PathSubstitution(FindPackageShare("ros2_control_demo_example_7"))
-                    / "config"
-                    / "r6bot_controller.yaml",
+                    controller_yaml,
                 ],
             ),
+            Node(
+                package="controller_manager",
+                executable="spawner",
+                name="fzi_spawner",
+                arguments=["cartesian_compliance_controller", "--param-file", controller_yaml, "--inactive"],
+            ),
+            Node(
+                package="controller_manager",
+                executable="spawner",
+                name="velocity_controller_spawner",
+                arguments=[
+                    "arm_velocity_controller",
+                    "--inactive",
+                    "--param-file",
+                    controller_yaml,
+                ],
+            ),
+            
+            
         ]
     )

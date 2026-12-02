@@ -1,16 +1,16 @@
-<library path="sdcr">
-  <class name="sdcr/RobotSystem"
-         type="sdcr::RobotSystem"
+<library path="sdcr_sysinterface">
+  <class name="sdcr/sysInterface"
+         type="sdcr::SysInterface"
          base_class_type="hardware_interface::SystemInterface">
     <description>
       Robot hardware plugin for 6 dof robot tutorial.
     </description>
   </class>
-  <class name="sdcr/RobotController"
+  <!-- <class name="sdcr/RobotController"
          type="sdcr::RobotController"
          base_class_type="controller_interface::ControllerInterface">
     <description>
       Robot controller plugin for 6 dof robot tutorial.
     </description>
-  </class>
+  </class> -->
 </library>

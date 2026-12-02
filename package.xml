@@ -1,9 +1,11 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>ros2_control_demo_example_7</name>
+  <name>sdcr</name>
   <version>0.0.0</version>
   <description>Demo for 6 DOF robot.</description>
+  <!-- Just cause i need to put inside a maintainer otherwise nothing would work.-->
+  <maintainer email="marco.fagnani@studenti.unitn.it">Marco Fagnani</maintainer>
 
 
   <license>Apache-2.0</license>
@@ -29,7 +31,6 @@
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
-  <exec_depend>ros2_control_demo_description</exec_depend>
   <exec_depend>ros2controlcli</exec_depend>
   <exec_depend>ros2launch</exec_depend>
   <exec_depend>rviz2</exec_depend>
