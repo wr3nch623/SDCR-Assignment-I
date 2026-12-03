@@ -76,7 +76,7 @@ def generate_launch_description():
                 arguments=[
                     "-d",
                     PathSubstitution(FindPackageShare("sdcr"))
-                    / "r6bot/rviz"
+                    / "rviz"
                     / "view_robot.rviz",
                 ],
                 condition=IfCondition(LaunchConfiguration("gui")),
@@ -89,6 +89,10 @@ def generate_launch_description():
                     "joint_state_broadcaster",
                     "arm_position_controller",
                     "sensone_broadcaster",
+                    "motion_control_handle",
+                    "--activate-as-group",
+                    "--switch-timeout", "30",
+                    "--service-call-timeout", "45",
                     "--param-file",
                     controller_yaml,
                 ],

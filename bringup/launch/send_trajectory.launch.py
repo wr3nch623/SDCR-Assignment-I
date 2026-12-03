@@ -16,31 +16,42 @@ from launch import LaunchDescription
 from launch.substitutions import Command, FindExecutable, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
+from launch_ros.parameter_descriptions import ParameterValue
+from launch.substitutions import Command, LaunchConfiguration, PathSubstitution
 
 
 def generate_launch_description():
-
+    robot_description_params = {
+            "robot_description": ParameterValue(
+                Command([
+                    "xacro ",
+                    PathSubstitution(FindPackageShare("sdcr"))
+                    / "urdf"
+                    / "complete_scene.urdf.xacro",
+                ]),
+                value_type=str,
+            ),
+        }
     return LaunchDescription(
         [
             Node(
-                package="ros2_control_demo_example_7",
+                package="sdcr",
                 executable="send_trajectory",
                 name="send_trajectory_node",
                 parameters=[
                     {
-                        "robot_description": Command(
-                            [
+                        "robot_description": ParameterValue(
+                            Command([
                                 FindExecutable(name="xacro"),
                                 " ",
-                                PathJoinSubstitution(
-                                    [
-                                        FindPackageShare("ros2_control_demo_example_7"),
-                                        "urdf",
-                                        "r6bot.urdf.xacro",
-                                    ]
-                                ),
-                            ]
-                        )
+                                PathJoinSubstitution([
+                                    FindPackageShare("sdcr"),
+                                    "urdf",
+                                    "complete_scene.urdf.xacro",
+                                ]),
+                            ]),
+                            value_type=str,
+                        ),
                     }
                 ],
             )

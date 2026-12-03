@@ -63,6 +63,15 @@ ament_target_dependencies(sdcr_sysinterface PUBLIC
   rclcpp_lifecycle
 )
 
+## COMPILE
+add_executable(send_trajectory Send_Trajectory/send_trajectory.cpp)
+
+ament_target_dependencies(
+  send_trajectory PUBLIC
+  ${REF_GEN_INCLUDE_DEPENDS}
+)
+
+
 #add_executable(zeromq_wrapper src/zeromq_wrapper.cpp)
 #target_include_directories(zeromq_wrapper PRIVATE "${COPPELIA_CPP_DIR}")
 #target_link_libraries(zeromq_wrapper PRIVATE RemoteAPIClient)
@@ -78,8 +87,15 @@ install(DIRECTORY
   DESTINATION share/${PROJECT_NAME}
 )
 
+install(
+    TARGETS send_trajectory
+    RUNTIME DESTINATION lib/sdcr
+)
+
 target_include_directories(sdcr_sysinterface PRIVATE "${COPPELIA_CPP_DIR}")
 target_link_libraries(sdcr_sysinterface PRIVATE RemoteAPIClient)
 
 pluginlib_export_plugin_description_file(hardware_interface sdcr.xml)
+
+install(DIRECTORY rviz DESTINATION share/${PROJECT_NAME})
 ament_package()

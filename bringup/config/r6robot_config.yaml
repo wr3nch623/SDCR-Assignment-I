@@ -1,6 +1,7 @@
 controller_manager:
   ros__parameters:
-    update_rate: 10  # Hz
+    update_rate: 100  # Hz Assumption based on the fact that coppeliasim has dt = 0.05 s so its running the simulation at 50 hz
+                      # And by using the <Name> Theorem i should double that frequency to have a smoother control on the robot. 
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
@@ -87,7 +88,7 @@ robotiq_gripper_controller:
 
 motion_control_handle:
   ros__parameters:
-    robot_base_link: base_link
+    robot_base_link: world
     end_effector_link: robotiq_85_base_link
     joints:
       - shoulder_pan_joint
@@ -100,7 +101,7 @@ motion_control_handle:
 cartesian_compliance_controller:
   ros__parameters:
     end_effector_link: "robotiq_85_base_link"
-    robot_base_link: "base_link"
+    robot_base_link: "world"
     ft_sensor_ref_link: "ft_sensor0_wrench"
     compliance_ref_link: "robotiq_85_base_link"
     joints:
