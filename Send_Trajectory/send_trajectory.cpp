@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <rclcpp/parameter_service.hpp>
 #define _USE_MATH_DEFINES
 #include <cmath>
 
@@ -23,6 +24,8 @@
 #include <rclcpp/rclcpp.hpp>
 #include <trajectory_msgs/msg/joint_trajectory.hpp>
 #include <trajectory_msgs/msg/joint_trajectory_point.hpp>
+
+#include <rclcpp/wait_for_message.hpp>
 
 int main(int argc, char ** argv)
 {
@@ -67,38 +70,45 @@ int main(int argc, char ** argv)
   double total_time = 3.0;
   int trajectory_len = 200;
   double dt = total_time / static_cast<double>(trajectory_len - 1);
-
   
+  
+  if (!rclcpp::wait_for_message(
+      state, node, "/joint_states", std::chrono::seconds(5),
+      rclcpp::SensorDataQoS()))
+  {
+    RCLCPP_ERROR(node->get_logger(), "Could not receive a joint-state message");
+    return -1;
+  }
 
-  // for (int i = 0; i < trajectory_len; i++)
-  // {
-  //   // set endpoint twist
-  //   double t = i / (static_cast<double>(trajectory_len - 1));
-  //   twist.vel.x(2 * 0.3 * cos(2 * M_PI * t));
-  //   twist.vel.y(-0.3 * sin(2 * M_PI * t));
+  for (int i = 0; i < trajectory_len; i++)
+  {
+    // set endpoint twist
+    double t = i / (static_cast<double>(trajectory_len - 1));
+    twist.vel.x(2 * 0.3 * cos(2 * M_PI * t));
+    twist.vel.y(-0.3 * sin(2 * M_PI * t));
 
-  //   // convert cart to joint velocities
-  //   ik_vel_solver_->CartToJnt(joint_positions, twist, joint_velocities);
+    // convert cart to joint velocities
+    ik_vel_solver_->CartToJnt(joint_positions, twist, joint_velocities);
 
-  //   // copy to trajectory_point_msg
-  //   std::memcpy(
-  //     trajectory_point_msg.positions.data(), joint_positions.data.data(),
-  //     trajectory_point_msg.positions.size() * sizeof(double));
-  //   std::memcpy(
-  //     trajectory_point_msg.velocities.data(), joint_velocities.data.data(),
-  //     trajectory_point_msg.velocities.size() * sizeof(double));
+    // copy to trajectory_point_msg
+    std::memcpy(
+      trajectory_point_msg.positions.data(), joint_positions.data.data(),
+      trajectory_point_msg.positions.size() * sizeof(double));
+    std::memcpy(
+      trajectory_point_msg.velocities.data(), joint_velocities.data.data(),
+      trajectory_point_msg.velocities.size() * sizeof(double));
 
-  //   // integrate joint velocities
-  //   joint_positions.data += joint_velocities.data * dt;
+    // integrate joint velocities
+    joint_positions.data += joint_velocities.data * dt;
 
-  //   // set timing information
-  //   double time_point = total_time * t;
-  //   double time_point_sec = std::floor(time_point);
-  //   trajectory_point_msg.time_from_start.sec = static_cast<int>(time_point_sec);
-  //   trajectory_point_msg.time_from_start.nanosec =
-  //     static_cast<int>((time_point - time_point_sec) * 1E9);
-  //   trajectory_msg.points.push_back(trajectory_point_msg);
-  // }
+    // set timing information
+    double time_point = total_time * t;
+    double time_point_sec = std::floor(time_point);
+    trajectory_point_msg.time_from_start.sec = static_cast<int>(time_point_sec);
+    trajectory_point_msg.time_from_start.nanosec =
+      static_cast<int>((time_point - time_point_sec) * 1E9);
+    trajectory_msg.points.push_back(trajectory_point_msg);
+  }
 
   // send zero velocities in the end
   auto & last_point_msg = trajectory_msg.points.back();
