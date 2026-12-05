@@ -18,6 +18,7 @@ set(REF_GEN_INCLUDE_DEPENDS
   kdl_parser
   rclcpp
   trajectory_msgs
+  sensor_msgs
 )
 set(CONTROLLER_INCLUDE_DEPENDS
   pluginlib
@@ -69,6 +70,7 @@ add_executable(send_trajectory Send_Trajectory/send_trajectory.cpp)
 ament_target_dependencies(
   send_trajectory PUBLIC
   ${REF_GEN_INCLUDE_DEPENDS}
+
 )
 
 
