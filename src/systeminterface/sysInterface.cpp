@@ -18,6 +18,8 @@ namespace sdcr {
 SysInterface::SysInterface() = default;
 SysInterface::~SysInterface() = default;
 
+// Allocate the number of joints during ros2 initialization that the robotic arm has and instantiate the things
+// that the interface need locally. This is done based on the urdf files.
 CallbackReturn
 SysInterface::on_init(const hardware_interface::HardwareInfo &info) {
   if (SystemInterface::on_init(info) != CallbackReturn::SUCCESS) {
@@ -29,6 +31,8 @@ SysInterface::on_init(const hardware_interface::HardwareInfo &info) {
   return CallbackReturn::SUCCESS;
 }
 
+// Initialize and expose the joints controls with position, velocity and the force sensors variables 
+// Everything is update in on_read
 std::vector<hardware_interface::StateInterface>
 SysInterface::export_state_interfaces() {
   std::vector<hardware_interface::StateInterface> interfaces;
@@ -69,6 +73,7 @@ SysInterface::export_command_interfaces() {
   return interfaces;
 }
 
+// Configure communication initialization, 
 CallbackReturn SysInterface::on_configure(const rclcpp_lifecycle::State &) {
   try {
     client_ = std::make_unique<RemoteAPIClient>();
@@ -217,13 +222,6 @@ hardware_interface::return_type SysInterface::prepare_command_mode_switch(
       return hardware_interface::return_type::ERROR;
     }
 
-    // Still inside this loop:
-    // Check starts_position, stops_position, and stops_velocity for this
-    // joint. Validate those requests against joints_[i].mode.
-
-    // Return OK here once every joint has passed validation.
-    // Example criteria: All joints must be given new command mode at the same
-    // time
   }
   return hardware_interface::return_type::OK;
 }
@@ -278,13 +276,7 @@ hardware_interface::return_type SysInterface::perform_command_mode_switch(
     else
       joints_[i].mode = UNDEFINED;
 
-    // Still inside this loop:
-    // Check starts_position, stops_position, and stops_velocity for this
-    // joint. Validate those requests against joints_[i].mode.
 
-    // Return OK here once every joint has passed validation.
-    // Example criteria: All joints must be given new command mode at the same
-    // time
   }
   return hardware_interface::return_type::OK;
 }
